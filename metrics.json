@@ -1,0 +1,1217 @@
+{
+ "e1": {
+  "label": "E1 baseline: SMJ + groupBy, 200 partitions, AQE off",
+  "conf": {
+   "aqe": false,
+   "partitions": 200
+  },
+  "times": [
+   6.920963692999976,
+   6.716572757999984,
+   6.570202310000013
+  ],
+  "median_s": 6.716572757999984,
+  "stages": [
+   {
+    "stage": 31,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 0.009208,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 0.016285,
+    "task_median_ms": 26.0,
+    "task_max_ms": 26.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 32,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 42.150804,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 131.711847,
+    "task_median_ms": 2114.0,
+    "task_max_ms": 2114.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 33,
+    "tasks": 200,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 131.728132,
+    "shuffle_write_mb": 0.022819,
+    "task_median_ms": 25.0,
+    "task_max_ms": 99.0,
+    "read_median_mb": 0.463426,
+    "read_max_mb": 3.159269
+   },
+   {
+    "stage": 34,
+    "tasks": 200,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 0.022819,
+    "shuffle_write_mb": 0.0,
+    "task_median_ms": 2.0,
+    "task_max_ms": 12.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.004144
+   }
+  ],
+  "sql_id": 10,
+  "plan": "== Physical Plan ==\n*(6) HashAggregate(keys=[borough#69], functions=[count(1), sum(fare#47), avg(distance#48)])\n+- Exchange hashpartitioning(borough#69, 200), ENSURE_REQUIREMENTS, [plan_id=722]\n   +- *(5) HashAggregate(keys=[borough#69], functions=[partial_count(1), partial_sum(fare#47), partial_avg(distance#48)])\n      +- *(5) Project [fare#47, distance#48, borough#69]\n         +- *(5) SortMergeJoin [pickup_zone_id#45], [zone_id#68], Inner\n            :- *(2) Sort [pickup_zone_id#45 ASC NULLS FIRST], false, 0\n            :  +- Exchange hashpartitioning(pickup_zone_id#45, 200), ENSURE_REQUIREMENTS, [plan_id=704]\n            :     +- *(1) Filter isnotnull(pickup_zone_id#45)\n            :        +- *(1) ColumnarToRow\n            :           +- FileScan parquet [pickup_zone_id#45,fare#47,distance#48] Batched: true, DataFilters: [isnotnull(pickup_zone_id#45)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/trips], PartitionFilters: [], PushedFilters: [IsNotNull(pickup_zone_id)], ReadSchema: struct<pickup_zone_id:int,fare:double,distance:double>\n            +- *(4) Sort [zone_id#68 ASC NULLS FIRST], false, 0\n               +- Exchange hashpartitioning(zone_id#68, 200), ENSURE_REQUIREMENTS, [plan_id=713]\n                  +- *(3) Filter isnotnull(zone_id#68)\n                     +- *(3) ColumnarToRow\n                        +- FileScan parquet [zone_id#68,borough#69] Batched: true, DataFilters: [isnotnull(zone_id#68)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/zones], PartitionFilters: [], PushedFilters: [IsNotNull(zone_id)], ReadSchema: struct<zone_id:int,borough:string>\n\n",
+  "result": [
+   {
+    "borough": "Bronx",
+    "trips": 1659091,
+    "revenue": 54753769.68999989,
+    "avg_dist": 10.009509381944682
+   },
+   {
+    "borough": "Brooklyn",
+    "trips": 1700493,
+    "revenue": 56146030.550000064,
+    "avg_dist": 10.002645103508215
+   },
+   {
+    "borough": "EWR",
+    "trips": 1661062,
+    "revenue": 54824636.53999999,
+    "avg_dist": 9.999983823602006
+   },
+   {
+    "borough": "Manhattan",
+    "trips": 1658121,
+    "revenue": 54729864.28999987,
+    "avg_dist": 10.007097081576068
+   },
+   {
+    "borough": "Queens",
+    "trips": 1659826,
+    "revenue": 54836934.989999935,
+    "avg_dist": 9.998413610824265
+   },
+   {
+    "borough": "Staten Island",
+    "trips": 1661407,
+    "revenue": 54862943.88000007,
+    "avg_dist": 9.999599953533359
+   }
+  ]
+ },
+ "e2_smj": {
+  "label": "E2 sort-merge join (broadcast disabled)",
+  "conf": {
+   "aqe": false,
+   "partitions": 200
+  },
+  "times": [
+   7.383048754000015,
+   6.337672653000027,
+   5.3929427120000355
+  ],
+  "median_s": 6.337672653000027,
+  "stages": [
+   {
+    "stage": 43,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 0.009208,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 0.016285,
+    "task_median_ms": 37.0,
+    "task_max_ms": 37.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 44,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 42.150804,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 131.711847,
+    "task_median_ms": 1729.0,
+    "task_max_ms": 1729.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 45,
+    "tasks": 200,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 131.728132,
+    "shuffle_write_mb": 0.022819,
+    "task_median_ms": 21.0,
+    "task_max_ms": 78.0,
+    "read_median_mb": 0.463426,
+    "read_max_mb": 3.159269
+   },
+   {
+    "stage": 46,
+    "tasks": 200,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 0.022819,
+    "shuffle_write_mb": 0.0,
+    "task_median_ms": 1.0,
+    "task_max_ms": 44.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.004144
+   }
+  ],
+  "sql_id": 13,
+  "plan": "== Physical Plan ==\n*(6) HashAggregate(keys=[borough#69], functions=[count(1), sum(fare#47), avg(distance#48)])\n+- Exchange hashpartitioning(borough#69, 200), ENSURE_REQUIREMENTS, [plan_id=1079]\n   +- *(5) HashAggregate(keys=[borough#69], functions=[partial_count(1), partial_sum(fare#47), partial_avg(distance#48)])\n      +- *(5) Project [fare#47, distance#48, borough#69]\n         +- *(5) SortMergeJoin [pickup_zone_id#45], [zone_id#68], Inner\n            :- *(2) Sort [pickup_zone_id#45 ASC NULLS FIRST], false, 0\n            :  +- Exchange hashpartitioning(pickup_zone_id#45, 200), ENSURE_REQUIREMENTS, [plan_id=1061]\n            :     +- *(1) Filter isnotnull(pickup_zone_id#45)\n            :        +- *(1) ColumnarToRow\n            :           +- FileScan parquet [pickup_zone_id#45,fare#47,distance#48] Batched: true, DataFilters: [isnotnull(pickup_zone_id#45)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/trips], PartitionFilters: [], PushedFilters: [IsNotNull(pickup_zone_id)], ReadSchema: struct<pickup_zone_id:int,fare:double,distance:double>\n            +- *(4) Sort [zone_id#68 ASC NULLS FIRST], false, 0\n               +- Exchange hashpartitioning(zone_id#68, 200), ENSURE_REQUIREMENTS, [plan_id=1070]\n                  +- *(3) Filter isnotnull(zone_id#68)\n                     +- *(3) ColumnarToRow\n                        +- FileScan parquet [zone_id#68,borough#69] Batched: true, DataFilters: [isnotnull(zone_id#68)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/zones], PartitionFilters: [], PushedFilters: [IsNotNull(zone_id)], ReadSchema: struct<zone_id:int,borough:string>\n\n",
+  "result": [
+   {
+    "borough": "Bronx",
+    "trips": 1659091,
+    "revenue": 54753769.68999989,
+    "avg_dist": 10.009509381944682
+   },
+   {
+    "borough": "Brooklyn",
+    "trips": 1700493,
+    "revenue": 56146030.550000064,
+    "avg_dist": 10.002645103508215
+   },
+   {
+    "borough": "EWR",
+    "trips": 1661062,
+    "revenue": 54824636.53999999,
+    "avg_dist": 9.999983823602006
+   },
+   {
+    "borough": "Manhattan",
+    "trips": 1658121,
+    "revenue": 54729864.28999987,
+    "avg_dist": 10.007097081576068
+   },
+   {
+    "borough": "Queens",
+    "trips": 1659826,
+    "revenue": 54836934.989999935,
+    "avg_dist": 9.998413610824265
+   },
+   {
+    "borough": "Staten Island",
+    "trips": 1661407,
+    "revenue": 54862943.88000007,
+    "avg_dist": 9.999599953533359
+   }
+  ]
+ },
+ "e2_bhj": {
+  "label": "E2 broadcast join (broadcast hint on zones)",
+  "conf": {
+   "aqe": false,
+   "partitions": 200,
+   "broadcast": true
+  },
+  "times": [
+   2.280439112999943,
+   1.943492075999984,
+   1.5081981330000644
+  ],
+  "median_s": 1.943492075999984,
+  "stages": [
+   {
+    "stage": 53,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 0.009208,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 0.0,
+    "task_median_ms": 9.0,
+    "task_max_ms": 9.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 54,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 42.150804,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 0.001152,
+    "task_median_ms": 762.0,
+    "task_max_ms": 762.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 55,
+    "tasks": 200,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 0.001152,
+    "shuffle_write_mb": 0.0,
+    "task_median_ms": 1.0,
+    "task_max_ms": 15.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.000204
+   }
+  ],
+  "sql_id": 16,
+  "plan": "== Physical Plan ==\n*(3) HashAggregate(keys=[borough#69], functions=[count(1), sum(fare#47), avg(distance#48)])\n+- Exchange hashpartitioning(borough#69, 200), ENSURE_REQUIREMENTS, [plan_id=1362]\n   +- *(2) HashAggregate(keys=[borough#69], functions=[partial_count(1), partial_sum(fare#47), partial_avg(distance#48)])\n      +- *(2) Project [fare#47, distance#48, borough#69]\n         +- *(2) BroadcastHashJoin [pickup_zone_id#45], [zone_id#68], Inner, BuildRight, false\n            :- *(2) Filter isnotnull(pickup_zone_id#45)\n            :  +- *(2) ColumnarToRow\n            :     +- FileScan parquet [pickup_zone_id#45,fare#47,distance#48] Batched: true, DataFilters: [isnotnull(pickup_zone_id#45)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/trips], PartitionFilters: [], PushedFilters: [IsNotNull(pickup_zone_id)], ReadSchema: struct<pickup_zone_id:int,fare:double,distance:double>\n            +- BroadcastExchange HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=1356]\n               +- *(1) Filter isnotnull(zone_id#68)\n                  +- *(1) ColumnarToRow\n                     +- FileScan parquet [zone_id#68,borough#69] Batched: true, DataFilters: [isnotnull(zone_id#68)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/zones], PartitionFilters: [], PushedFilters: [IsNotNull(zone_id)], ReadSchema: struct<zone_id:int,borough:string>\n\n",
+  "result": [
+   {
+    "borough": "Bronx",
+    "trips": 1659091,
+    "revenue": 54753769.690000534,
+    "avg_dist": 10.009509381944591
+   },
+   {
+    "borough": "Brooklyn",
+    "trips": 1700493,
+    "revenue": 56146030.550000004,
+    "avg_dist": 10.002645103508058
+   },
+   {
+    "borough": "EWR",
+    "trips": 1661062,
+    "revenue": 54824636.54000002,
+    "avg_dist": 9.999983823601866
+   },
+   {
+    "borough": "Manhattan",
+    "trips": 1658121,
+    "revenue": 54729864.28999982,
+    "avg_dist": 10.007097081576232
+   },
+   {
+    "borough": "Queens",
+    "trips": 1659826,
+    "revenue": 54836934.9899999,
+    "avg_dist": 9.998413610824363
+   },
+   {
+    "borough": "Staten Island",
+    "trips": 1661407,
+    "revenue": 54862943.87999919,
+    "avg_dist": 9.999599953533453
+   }
+  ]
+ },
+ "e3_p8": {
+  "label": "E3 shuffle.partitions=8, AQE off",
+  "conf": {
+   "aqe": false,
+   "partitions": 8
+  },
+  "times": [
+   4.666419509999969,
+   4.956859968000003,
+   4.935883811000053
+  ],
+  "median_s": 4.935883811000053,
+  "stages": [
+   {
+    "stage": 64,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 42.150804,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 143.228395,
+    "task_median_ms": 1694.0,
+    "task_max_ms": 1694.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 65,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 0.009208,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 0.004651,
+    "task_median_ms": 10.0,
+    "task_max_ms": 10.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 66,
+    "tasks": 8,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 143.233046,
+    "shuffle_write_mb": 0.004609,
+    "task_median_ms": 695.0,
+    "task_max_ms": 1130.0,
+    "read_median_mb": 17.338072,
+    "read_max_mb": 23.831025
+   },
+   {
+    "stage": 67,
+    "tasks": 8,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 0.004609,
+    "shuffle_write_mb": 0.0,
+    "task_median_ms": 2.0,
+    "task_max_ms": 4.0,
+    "read_median_mb": 0.000745,
+    "read_max_mb": 0.000816
+   }
+  ],
+  "sql_id": 19,
+  "plan": "== Physical Plan ==\n*(6) HashAggregate(keys=[borough#69], functions=[count(1), sum(fare#47), avg(distance#48)])\n+- Exchange hashpartitioning(borough#69, 8), ENSURE_REQUIREMENTS, [plan_id=1706]\n   +- *(5) HashAggregate(keys=[borough#69], functions=[partial_count(1), partial_sum(fare#47), partial_avg(distance#48)])\n      +- *(5) Project [fare#47, distance#48, borough#69]\n         +- *(5) SortMergeJoin [pickup_zone_id#45], [zone_id#68], Inner\n            :- *(2) Sort [pickup_zone_id#45 ASC NULLS FIRST], false, 0\n            :  +- Exchange hashpartitioning(pickup_zone_id#45, 8), ENSURE_REQUIREMENTS, [plan_id=1688]\n            :     +- *(1) Filter isnotnull(pickup_zone_id#45)\n            :        +- *(1) ColumnarToRow\n            :           +- FileScan parquet [pickup_zone_id#45,fare#47,distance#48] Batched: true, DataFilters: [isnotnull(pickup_zone_id#45)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/trips], PartitionFilters: [], PushedFilters: [IsNotNull(pickup_zone_id)], ReadSchema: struct<pickup_zone_id:int,fare:double,distance:double>\n            +- *(4) Sort [zone_id#68 ASC NULLS FIRST], false, 0\n               +- Exchange hashpartitioning(zone_id#68, 8), ENSURE_REQUIREMENTS, [plan_id=1697]\n                  +- *(3) Filter isnotnull(zone_id#68)\n                     +- *(3) ColumnarToRow\n                        +- FileScan parquet [zone_id#68,borough#69] Batched: true, DataFilters: [isnotnull(zone_id#68)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/zones], PartitionFilters: [], PushedFilters: [IsNotNull(zone_id)], ReadSchema: struct<zone_id:int,borough:string>\n\n",
+  "result": [
+   {
+    "borough": "Bronx",
+    "trips": 1659091,
+    "revenue": 54753769.69000032,
+    "avg_dist": 10.00950938194486
+   },
+   {
+    "borough": "Brooklyn",
+    "trips": 1700493,
+    "revenue": 56146030.54999989,
+    "avg_dist": 10.002645103508272
+   },
+   {
+    "borough": "EWR",
+    "trips": 1661062,
+    "revenue": 54824636.54000004,
+    "avg_dist": 9.999983823602076
+   },
+   {
+    "borough": "Manhattan",
+    "trips": 1658121,
+    "revenue": 54729864.29000005,
+    "avg_dist": 10.007097081576141
+   },
+   {
+    "borough": "Queens",
+    "trips": 1659826,
+    "revenue": 54836934.98999995,
+    "avg_dist": 9.998413610824255
+   },
+   {
+    "borough": "Staten Island",
+    "trips": 1661407,
+    "revenue": 54862943.88000021,
+    "avg_dist": 9.999599953533409
+   }
+  ]
+ },
+ "e3_p200": {
+  "label": "E3 shuffle.partitions=200, AQE off",
+  "conf": {
+   "aqe": false,
+   "partitions": 200
+  },
+  "times": [
+   6.071519300999967,
+   5.6845284540000875,
+   5.874201110999934
+  ],
+  "median_s": 5.874201110999934,
+  "stages": [
+   {
+    "stage": 76,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 42.150804,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 131.711847,
+    "task_median_ms": 2090.0,
+    "task_max_ms": 2090.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 77,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 0.009208,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 0.016285,
+    "task_median_ms": 36.0,
+    "task_max_ms": 36.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 78,
+    "tasks": 200,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 131.728132,
+    "shuffle_write_mb": 0.022819,
+    "task_median_ms": 19.0,
+    "task_max_ms": 92.0,
+    "read_median_mb": 0.463426,
+    "read_max_mb": 3.159269
+   },
+   {
+    "stage": 79,
+    "tasks": 200,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 0.022819,
+    "shuffle_write_mb": 0.0,
+    "task_median_ms": 1.0,
+    "task_max_ms": 9.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.004144
+   }
+  ],
+  "sql_id": 22,
+  "plan": "== Physical Plan ==\n*(6) HashAggregate(keys=[borough#69], functions=[count(1), sum(fare#47), avg(distance#48)])\n+- Exchange hashpartitioning(borough#69, 200), ENSURE_REQUIREMENTS, [plan_id=2063]\n   +- *(5) HashAggregate(keys=[borough#69], functions=[partial_count(1), partial_sum(fare#47), partial_avg(distance#48)])\n      +- *(5) Project [fare#47, distance#48, borough#69]\n         +- *(5) SortMergeJoin [pickup_zone_id#45], [zone_id#68], Inner\n            :- *(2) Sort [pickup_zone_id#45 ASC NULLS FIRST], false, 0\n            :  +- Exchange hashpartitioning(pickup_zone_id#45, 200), ENSURE_REQUIREMENTS, [plan_id=2045]\n            :     +- *(1) Filter isnotnull(pickup_zone_id#45)\n            :        +- *(1) ColumnarToRow\n            :           +- FileScan parquet [pickup_zone_id#45,fare#47,distance#48] Batched: true, DataFilters: [isnotnull(pickup_zone_id#45)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/trips], PartitionFilters: [], PushedFilters: [IsNotNull(pickup_zone_id)], ReadSchema: struct<pickup_zone_id:int,fare:double,distance:double>\n            +- *(4) Sort [zone_id#68 ASC NULLS FIRST], false, 0\n               +- Exchange hashpartitioning(zone_id#68, 200), ENSURE_REQUIREMENTS, [plan_id=2054]\n                  +- *(3) Filter isnotnull(zone_id#68)\n                     +- *(3) ColumnarToRow\n                        +- FileScan parquet [zone_id#68,borough#69] Batched: true, DataFilters: [isnotnull(zone_id#68)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/zones], PartitionFilters: [], PushedFilters: [IsNotNull(zone_id)], ReadSchema: struct<zone_id:int,borough:string>\n\n",
+  "result": [
+   {
+    "borough": "Bronx",
+    "trips": 1659091,
+    "revenue": 54753769.68999989,
+    "avg_dist": 10.009509381944682
+   },
+   {
+    "borough": "Brooklyn",
+    "trips": 1700493,
+    "revenue": 56146030.550000064,
+    "avg_dist": 10.002645103508215
+   },
+   {
+    "borough": "EWR",
+    "trips": 1661062,
+    "revenue": 54824636.53999999,
+    "avg_dist": 9.999983823602006
+   },
+   {
+    "borough": "Manhattan",
+    "trips": 1658121,
+    "revenue": 54729864.28999987,
+    "avg_dist": 10.007097081576068
+   },
+   {
+    "borough": "Queens",
+    "trips": 1659826,
+    "revenue": 54836934.989999935,
+    "avg_dist": 9.998413610824265
+   },
+   {
+    "borough": "Staten Island",
+    "trips": 1661407,
+    "revenue": 54862943.88000007,
+    "avg_dist": 9.999599953533359
+   }
+  ]
+ },
+ "e3_p2000": {
+  "label": "E3 shuffle.partitions=2000, AQE off",
+  "conf": {
+   "aqe": false,
+   "partitions": 2000
+  },
+  "times": [
+   23.491616272999977,
+   21.160364632999972,
+   20.625996001999965
+  ],
+  "median_s": 21.160364632999972,
+  "stages": [
+   {
+    "stage": 88,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 0.009208,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 0.019246,
+    "task_median_ms": 11.0,
+    "task_max_ms": 11.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 89,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 42.150804,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 123.687689,
+    "task_median_ms": 3706.0,
+    "task_max_ms": 3706.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 90,
+    "tasks": 2000,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 123.706935,
+    "shuffle_write_mb": 0.024892,
+    "task_median_ms": 3.0,
+    "task_max_ms": 76.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 1.003177
+   },
+   {
+    "stage": 91,
+    "tasks": 2000,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 0.024892,
+    "shuffle_write_mb": 0.0,
+    "task_median_ms": 1.0,
+    "task_max_ms": 38.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.004444
+   }
+  ],
+  "sql_id": 25,
+  "plan": "== Physical Plan ==\n*(6) HashAggregate(keys=[borough#69], functions=[count(1), sum(fare#47), avg(distance#48)])\n+- Exchange hashpartitioning(borough#69, 2000), ENSURE_REQUIREMENTS, [plan_id=2420]\n   +- *(5) HashAggregate(keys=[borough#69], functions=[partial_count(1), partial_sum(fare#47), partial_avg(distance#48)])\n      +- *(5) Project [fare#47, distance#48, borough#69]\n         +- *(5) SortMergeJoin [pickup_zone_id#45], [zone_id#68], Inner\n            :- *(2) Sort [pickup_zone_id#45 ASC NULLS FIRST], false, 0\n            :  +- Exchange hashpartitioning(pickup_zone_id#45, 2000), ENSURE_REQUIREMENTS, [plan_id=2402]\n            :     +- *(1) Filter isnotnull(pickup_zone_id#45)\n            :        +- *(1) ColumnarToRow\n            :           +- FileScan parquet [pickup_zone_id#45,fare#47,distance#48] Batched: true, DataFilters: [isnotnull(pickup_zone_id#45)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/trips], PartitionFilters: [], PushedFilters: [IsNotNull(pickup_zone_id)], ReadSchema: struct<pickup_zone_id:int,fare:double,distance:double>\n            +- *(4) Sort [zone_id#68 ASC NULLS FIRST], false, 0\n               +- Exchange hashpartitioning(zone_id#68, 2000), ENSURE_REQUIREMENTS, [plan_id=2411]\n                  +- *(3) Filter isnotnull(zone_id#68)\n                     +- *(3) ColumnarToRow\n                        +- FileScan parquet [zone_id#68,borough#69] Batched: true, DataFilters: [isnotnull(zone_id#68)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/zones], PartitionFilters: [], PushedFilters: [IsNotNull(zone_id)], ReadSchema: struct<zone_id:int,borough:string>\n\n",
+  "result": [
+   {
+    "borough": "Bronx",
+    "trips": 1659091,
+    "revenue": 54753769.68999993,
+    "avg_dist": 10.009509381944673
+   },
+   {
+    "borough": "Brooklyn",
+    "trips": 1700493,
+    "revenue": 56146030.550000004,
+    "avg_dist": 10.002645103508222
+   },
+   {
+    "borough": "EWR",
+    "trips": 1661062,
+    "revenue": 54824636.54000001,
+    "avg_dist": 9.999983823602012
+   },
+   {
+    "borough": "Manhattan",
+    "trips": 1658121,
+    "revenue": 54729864.28999992,
+    "avg_dist": 10.007097081576072
+   },
+   {
+    "borough": "Queens",
+    "trips": 1659826,
+    "revenue": 54836934.98999991,
+    "avg_dist": 9.998413610824274
+   },
+   {
+    "borough": "Staten Island",
+    "trips": 1661407,
+    "revenue": 54862943.88000006,
+    "avg_dist": 9.99959995353336
+   }
+  ]
+ },
+ "e3_aqe200": {
+  "label": "E3 shuffle.partitions=200, AQE on (coalesce)",
+  "conf": {
+   "aqe": true,
+   "partitions": 200
+  },
+  "times": [
+   4.036246772000027,
+   4.403878612999961,
+   3.895442681000077
+  ],
+  "median_s": 4.036246772000027,
+  "stages": [
+   {
+    "stage": 110,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 42.150804,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 131.711847,
+    "task_median_ms": 1982.0,
+    "task_max_ms": 1982.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 111,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 0.009208,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 0.016285,
+    "task_median_ms": 17.0,
+    "task_max_ms": 17.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 114,
+    "tasks": 18,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 131.728132,
+    "shuffle_write_mb": 0.009683,
+    "task_median_ms": 197.0,
+    "task_max_ms": 274.0,
+    "read_median_mb": 7.540741,
+    "read_max_mb": 8.010242
+   },
+   {
+    "stage": 118,
+    "tasks": 1,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 0.009683,
+    "shuffle_write_mb": 0.0,
+    "task_median_ms": 3.0,
+    "task_max_ms": 3.0,
+    "read_median_mb": 0.009683,
+    "read_max_mb": 0.009683
+   }
+  ],
+  "sql_id": 28,
+  "plan": "== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=true\n+- == Final Plan ==\n   *(6) HashAggregate(keys=[borough#69], functions=[count(1), sum(fare#47), avg(distance#48)])\n   +- AQEShuffleRead coalesced\n      +- ShuffleQueryStage 2\n         +- Exchange hashpartitioning(borough#69, 200), ENSURE_REQUIREMENTS, [plan_id=3074]\n            +- *(5) HashAggregate(keys=[borough#69], functions=[partial_count(1), partial_sum(fare#47), partial_avg(distance#48)])\n               +- *(5) Project [fare#47, distance#48, borough#69]\n                  +- *(5) SortMergeJoin [pickup_zone_id#45], [zone_id#68], Inner\n                     :- *(3) Sort [pickup_zone_id#45 ASC NULLS FIRST], false, 0\n                     :  +- AQEShuffleRead coalesced\n                     :     +- ShuffleQueryStage 0\n                     :        +- Exchange hashpartitioning(pickup_zone_id#45, 200), ENSURE_REQUIREMENTS, [plan_id=2964]\n                     :           +- *(1) Filter isnotnull(pickup_zone_id#45)\n                     :              +- *(1) ColumnarToRow\n                     :                 +- FileScan parquet [pickup_zone_id#45,fare#47,distance#48] Batched: true, DataFilters: [isnotnull(pickup_zone_id#45)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/trips], PartitionFilters: [], PushedFilters: [IsNotNull(pickup_zone_id)], ReadSchema: struct<pickup_zone_id:int,fare:double,distance:double>\n                     +- *(4) Sort [zone_id#68 ASC NULLS FIRST], false, 0\n                        +- AQEShuffleRead coalesced\n                           +- ShuffleQueryStage 1\n                              +- Exchange hashpartitioning(zone_id#68, 200), ENSURE_REQUIREMENTS, [plan_id=2981]\n                                 +- *(2) Filter isnotnull(zone_id#68)\n                                    +- *(2) ColumnarToRow\n                                       +- FileScan parquet [zone_id#68,borough#69] Batched: true, DataFilters: [isnotnull(zone_id#68)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/zones], PartitionFilters: [], PushedFilters: [IsNotNull(zone_id)], ReadSchema: struct<zone_id:int,borough:string>\n+- == Initial Plan ==\n   HashAggregate(keys=[borough#69], functions=[count(1), sum(fare#47), avg(distance#48)])\n   +- Exchange hashpartitioning(borough#69, 200), ENSURE_REQUIREMENTS, [plan_id=2933]\n      +- HashAggregate(keys=[borough#69], functions=[partial_count(1), partial_sum(fare#47), partial_avg(distance#48)])\n         +- Project [fare#47, distance#48, borough#69]\n            +- SortMergeJoin [pickup_zone_id#45], [zone_id#68], Inner\n               :- Sort [pickup_zone_id#45 ASC NULLS FIRST], false, 0\n               :  +- Exchange hashpartitioning(pickup_zone_id#45, 200), ENSURE_REQUIREMENTS, [plan_id=2925]\n               :     +- Filter isnotnull(pickup_zone_id#45)\n               :        +- FileScan parquet [pickup_zone_id#45,fare#47,distance#48] Batched: true, DataFilters: [isnotnull(pickup_zone_id#45)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/trips], PartitionFilters: [], PushedFilters: [IsNotNull(pickup_zone_id)], ReadSchema: struct<pickup_zone_id:int,fare:double,distance:double>\n               +- Sort [zone_id#68 ASC NULLS FIRST], false, 0\n                  +- Exchange hashpartitioning(zone_id#68, 200), ENSURE_REQUIREMENTS, [plan_id=2926]\n                     +- Filter isnotnull(zone_id#68)\n                        +- FileScan parquet [zone_id#68,borough#69] Batched: true, DataFilters: [isnotnull(zone_id#68)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/zones], PartitionFilters: [], PushedFilters: [IsNotNull(zone_id)], ReadSchema: struct<zone_id:int,borough:string>\n\n",
+  "result": [
+   {
+    "borough": "Bronx",
+    "trips": 1659091,
+    "revenue": 54753769.69000017,
+    "avg_dist": 10.0095093819447
+   },
+   {
+    "borough": "Brooklyn",
+    "trips": 1700493,
+    "revenue": 56146030.54999987,
+    "avg_dist": 10.002645103508229
+   },
+   {
+    "borough": "EWR",
+    "trips": 1661062,
+    "revenue": 54824636.53999998,
+    "avg_dist": 9.99998382360201
+   },
+   {
+    "borough": "Manhattan",
+    "trips": 1658121,
+    "revenue": 54729864.28999964,
+    "avg_dist": 10.007097081576086
+   },
+   {
+    "borough": "Queens",
+    "trips": 1659826,
+    "revenue": 54836934.98999989,
+    "avg_dist": 9.998413610824201
+   },
+   {
+    "borough": "Staten Island",
+    "trips": 1661407,
+    "revenue": 54862943.88000019,
+    "avg_dist": 9.99959995353339
+   }
+  ]
+ },
+ "e3_aqe2000": {
+  "label": "E3 shuffle.partitions=2000, AQE on (coalesce)",
+  "conf": {
+   "aqe": true,
+   "partitions": 2000
+  },
+  "times": [
+   5.262832666999998,
+   4.88264479299994,
+   4.979348666999954
+  ],
+  "median_s": 4.979348666999954,
+  "stages": [
+   {
+    "stage": 137,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 42.150804,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 123.687689,
+    "task_median_ms": 3265.0,
+    "task_max_ms": 3265.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 138,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 0.009208,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 0.019246,
+    "task_median_ms": 12.0,
+    "task_max_ms": 12.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 141,
+    "tasks": 16,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 123.706935,
+    "shuffle_write_mb": 0.008992,
+    "task_median_ms": 195.0,
+    "task_max_ms": 215.0,
+    "read_median_mb": 7.927776,
+    "read_max_mb": 8.086702
+   },
+   {
+    "stage": 145,
+    "tasks": 1,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 0.008992,
+    "shuffle_write_mb": 0.0,
+    "task_median_ms": 2.0,
+    "task_max_ms": 2.0,
+    "read_median_mb": 0.008992,
+    "read_max_mb": 0.008992
+   }
+  ],
+  "sql_id": 31,
+  "plan": "== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=true\n+- == Final Plan ==\n   *(6) HashAggregate(keys=[borough#69], functions=[count(1), sum(fare#47), avg(distance#48)])\n   +- AQEShuffleRead coalesced\n      +- ShuffleQueryStage 2\n         +- Exchange hashpartitioning(borough#69, 2000), ENSURE_REQUIREMENTS, [plan_id=3719]\n            +- *(5) HashAggregate(keys=[borough#69], functions=[partial_count(1), partial_sum(fare#47), partial_avg(distance#48)])\n               +- *(5) Project [fare#47, distance#48, borough#69]\n                  +- *(5) SortMergeJoin [pickup_zone_id#45], [zone_id#68], Inner\n                     :- *(3) Sort [pickup_zone_id#45 ASC NULLS FIRST], false, 0\n                     :  +- AQEShuffleRead coalesced\n                     :     +- ShuffleQueryStage 0\n                     :        +- Exchange hashpartitioning(pickup_zone_id#45, 2000), ENSURE_REQUIREMENTS, [plan_id=3609]\n                     :           +- *(1) Filter isnotnull(pickup_zone_id#45)\n                     :              +- *(1) ColumnarToRow\n                     :                 +- FileScan parquet [pickup_zone_id#45,fare#47,distance#48] Batched: true, DataFilters: [isnotnull(pickup_zone_id#45)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/trips], PartitionFilters: [], PushedFilters: [IsNotNull(pickup_zone_id)], ReadSchema: struct<pickup_zone_id:int,fare:double,distance:double>\n                     +- *(4) Sort [zone_id#68 ASC NULLS FIRST], false, 0\n                        +- AQEShuffleRead coalesced\n                           +- ShuffleQueryStage 1\n                              +- Exchange hashpartitioning(zone_id#68, 2000), ENSURE_REQUIREMENTS, [plan_id=3626]\n                                 +- *(2) Filter isnotnull(zone_id#68)\n                                    +- *(2) ColumnarToRow\n                                       +- FileScan parquet [zone_id#68,borough#69] Batched: true, DataFilters: [isnotnull(zone_id#68)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/zones], PartitionFilters: [], PushedFilters: [IsNotNull(zone_id)], ReadSchema: struct<zone_id:int,borough:string>\n+- == Initial Plan ==\n   HashAggregate(keys=[borough#69], functions=[count(1), sum(fare#47), avg(distance#48)])\n   +- Exchange hashpartitioning(borough#69, 2000), ENSURE_REQUIREMENTS, [plan_id=3578]\n      +- HashAggregate(keys=[borough#69], functions=[partial_count(1), partial_sum(fare#47), partial_avg(distance#48)])\n         +- Project [fare#47, distance#48, borough#69]\n            +- SortMergeJoin [pickup_zone_id#45], [zone_id#68], Inner\n               :- Sort [pickup_zone_id#45 ASC NULLS FIRST], false, 0\n               :  +- Exchange hashpartitioning(pickup_zone_id#45, 2000), ENSURE_REQUIREMENTS, [plan_id=3570]\n               :     +- Filter isnotnull(pickup_zone_id#45)\n               :        +- FileScan parquet [pickup_zone_id#45,fare#47,distance#48] Batched: true, DataFilters: [isnotnull(pickup_zone_id#45)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/trips], PartitionFilters: [], PushedFilters: [IsNotNull(pickup_zone_id)], ReadSchema: struct<pickup_zone_id:int,fare:double,distance:double>\n               +- Sort [zone_id#68 ASC NULLS FIRST], false, 0\n                  +- Exchange hashpartitioning(zone_id#68, 2000), ENSURE_REQUIREMENTS, [plan_id=3571]\n                     +- Filter isnotnull(zone_id#68)\n                        +- FileScan parquet [zone_id#68,borough#69] Batched: true, DataFilters: [isnotnull(zone_id#68)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/zones], PartitionFilters: [], PushedFilters: [IsNotNull(zone_id)], ReadSchema: struct<zone_id:int,borough:string>\n\n",
+  "result": [
+   {
+    "borough": "Bronx",
+    "trips": 1659091,
+    "revenue": 54753769.68999994,
+    "avg_dist": 10.009509381944719
+   },
+   {
+    "borough": "Brooklyn",
+    "trips": 1700493,
+    "revenue": 56146030.55,
+    "avg_dist": 10.00264510350818
+   },
+   {
+    "borough": "EWR",
+    "trips": 1661062,
+    "revenue": 54824636.540000334,
+    "avg_dist": 9.999983823601967
+   },
+   {
+    "borough": "Manhattan",
+    "trips": 1658121,
+    "revenue": 54729864.28999999,
+    "avg_dist": 10.007097081576042
+   },
+   {
+    "borough": "Queens",
+    "trips": 1659826,
+    "revenue": 54836934.9900002,
+    "avg_dist": 9.998413610824246
+   },
+   {
+    "borough": "Staten Island",
+    "trips": 1661407,
+    "revenue": 54862943.880000316,
+    "avg_dist": 9.99959995353339
+   }
+  ]
+ },
+ "e4_skew": {
+  "label": "E4 skewed key, SMJ, AQE off",
+  "conf": {
+   "aqe": false,
+   "partitions": 200
+  },
+  "times": [
+   5.470547062000037,
+   5.111030631000062,
+   4.921343251000053
+  ],
+  "median_s": 5.111030631000062,
+  "stages": [
+   {
+    "stage": 154,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 41.757984,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 128.066238,
+    "task_median_ms": 1972.0,
+    "task_max_ms": 1972.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 155,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 0.009208,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 0.016285,
+    "task_median_ms": 12.0,
+    "task_max_ms": 12.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 156,
+    "tasks": 200,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 128.082523,
+    "shuffle_write_mb": 0.022802,
+    "task_median_ms": 10.0,
+    "task_max_ms": 1451.0,
+    "read_median_mb": 0.278485,
+    "read_max_mb": 49.600519
+   },
+   {
+    "stage": 157,
+    "tasks": 200,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 0.022802,
+    "shuffle_write_mb": 0.0,
+    "task_median_ms": 1.0,
+    "task_max_ms": 4.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.004141
+   }
+  ],
+  "sql_id": 34,
+  "plan": "== Physical Plan ==\n*(6) HashAggregate(keys=[borough#69], functions=[count(1), sum(fare#59), avg(distance#60)])\n+- Exchange hashpartitioning(borough#69, 200), ENSURE_REQUIREMENTS, [plan_id=4067]\n   +- *(5) HashAggregate(keys=[borough#69], functions=[partial_count(1), partial_sum(fare#59), partial_avg(distance#60)])\n      +- *(5) Project [fare#59, distance#60, borough#69]\n         +- *(5) SortMergeJoin [pickup_zone_id#57], [zone_id#68], Inner\n            :- *(2) Sort [pickup_zone_id#57 ASC NULLS FIRST], false, 0\n            :  +- Exchange hashpartitioning(pickup_zone_id#57, 200), ENSURE_REQUIREMENTS, [plan_id=4049]\n            :     +- *(1) Filter isnotnull(pickup_zone_id#57)\n            :        +- *(1) ColumnarToRow\n            :           +- FileScan parquet [pickup_zone_id#57,fare#59,distance#60] Batched: true, DataFilters: [isnotnull(pickup_zone_id#57)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/trips_skewed], PartitionFilters: [], PushedFilters: [IsNotNull(pickup_zone_id)], ReadSchema: struct<pickup_zone_id:int,fare:double,distance:double>\n            +- *(4) Sort [zone_id#68 ASC NULLS FIRST], false, 0\n               +- Exchange hashpartitioning(zone_id#68, 200), ENSURE_REQUIREMENTS, [plan_id=4058]\n                  +- *(3) Filter isnotnull(zone_id#68)\n                     +- *(3) ColumnarToRow\n                        +- FileScan parquet [zone_id#68,borough#69] Batched: true, DataFilters: [isnotnull(zone_id#68)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/zones], PartitionFilters: [], PushedFilters: [IsNotNull(zone_id)], ReadSchema: struct<zone_id:int,borough:string>\n\n",
+  "result": [
+   {
+    "borough": "Bronx",
+    "trips": 995604,
+    "revenue": 32849077.700000007,
+    "avg_dist": 10.00919450906183
+   },
+   {
+    "borough": "Brooklyn",
+    "trips": 1021031,
+    "revenue": 33722581.93999999,
+    "avg_dist": 10.003853075959485
+   },
+   {
+    "borough": "EWR",
+    "trips": 997308,
+    "revenue": 32920564.430000026,
+    "avg_dist": 9.996982547016575
+   },
+   {
+    "borough": "Manhattan",
+    "trips": 4993227,
+    "revenue": 164863968.16998675,
+    "avg_dist": 10.004260132775366
+   },
+   {
+    "borough": "Queens",
+    "trips": 995979,
+    "revenue": 32902467.22000003,
+    "avg_dist": 10.00116786598915
+   },
+   {
+    "borough": "Staten Island",
+    "trips": 996851,
+    "revenue": 32895520.480000008,
+    "avg_dist": 9.996192249393337
+   }
+  ]
+ },
+ "e4_aqe": {
+  "label": "E4 skewed key, SMJ, AQE skew join on",
+  "conf": {
+   "aqe": true,
+   "partitions": 200,
+   "skew_join": true
+  },
+  "times": [
+   3.508110140000099,
+   4.105462837999994,
+   3.5618493370000124
+  ],
+  "median_s": 3.5618493370000124,
+  "stages": [
+   {
+    "stage": 176,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 41.757984,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 128.066238,
+    "task_median_ms": 1845.0,
+    "task_max_ms": 1845.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 177,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 0.009208,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 0.016285,
+    "task_median_ms": 21.0,
+    "task_max_ms": 21.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 180,
+    "tasks": 13,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 128.082675,
+    "shuffle_write_mb": 0.006518,
+    "task_median_ms": 145.0,
+    "task_max_ms": 754.0,
+    "read_median_mb": 7.770887,
+    "read_max_mb": 24.806326
+   },
+   {
+    "stage": 184,
+    "tasks": 1,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 0.006518,
+    "shuffle_write_mb": 0.0,
+    "task_median_ms": 2.0,
+    "task_max_ms": 2.0,
+    "read_median_mb": 0.006518,
+    "read_max_mb": 0.006518
+   }
+  ],
+  "sql_id": 37,
+  "plan": "== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=true\n+- == Final Plan ==\n   *(6) HashAggregate(keys=[borough#69], functions=[count(1), sum(fare#59), avg(distance#60)])\n   +- AQEShuffleRead coalesced\n      +- ShuffleQueryStage 2\n         +- Exchange hashpartitioning(borough#69, 200), ENSURE_REQUIREMENTS, [plan_id=4817]\n            +- *(5) HashAggregate(keys=[borough#69], functions=[partial_count(1), partial_sum(fare#59), partial_avg(distance#60)])\n               +- *(5) Project [fare#59, distance#60, borough#69]\n                  +- *(5) SortMergeJoin(skew=true) [pickup_zone_id#57], [zone_id#68], Inner\n                     :- *(3) Sort [pickup_zone_id#57 ASC NULLS FIRST], false, 0\n                     :  +- AQEShuffleRead coalesced and skewed\n                     :     +- ShuffleQueryStage 0\n                     :        +- Exchange hashpartitioning(pickup_zone_id#57, 200), ENSURE_REQUIREMENTS, [plan_id=4675]\n                     :           +- *(1) Filter isnotnull(pickup_zone_id#57)\n                     :              +- *(1) ColumnarToRow\n                     :                 +- FileScan parquet [pickup_zone_id#57,fare#59,distance#60] Batched: true, DataFilters: [isnotnull(pickup_zone_id#57)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/trips_skewed], PartitionFilters: [], PushedFilters: [IsNotNull(pickup_zone_id)], ReadSchema: struct<pickup_zone_id:int,fare:double,distance:double>\n                     +- *(4) Sort [zone_id#68 ASC NULLS FIRST], false, 0\n                        +- AQEShuffleRead coalesced\n                           +- ShuffleQueryStage 1\n                              +- Exchange hashpartitioning(zone_id#68, 200), ENSURE_REQUIREMENTS, [plan_id=4692]\n                                 +- *(2) Filter isnotnull(zone_id#68)\n                                    +- *(2) ColumnarToRow\n                                       +- FileScan parquet [zone_id#68,borough#69] Batched: true, DataFilters: [isnotnull(zone_id#68)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/zones], PartitionFilters: [], PushedFilters: [IsNotNull(zone_id)], ReadSchema: struct<zone_id:int,borough:string>\n+- == Initial Plan ==\n   HashAggregate(keys=[borough#69], functions=[count(1), sum(fare#59), avg(distance#60)])\n   +- Exchange hashpartitioning(borough#69, 200), ENSURE_REQUIREMENTS, [plan_id=4644]\n      +- HashAggregate(keys=[borough#69], functions=[partial_count(1), partial_sum(fare#59), partial_avg(distance#60)])\n         +- Project [fare#59, distance#60, borough#69]\n            +- SortMergeJoin [pickup_zone_id#57], [zone_id#68], Inner\n               :- Sort [pickup_zone_id#57 ASC NULLS FIRST], false, 0\n               :  +- Exchange hashpartitioning(pickup_zone_id#57, 200), ENSURE_REQUIREMENTS, [plan_id=4636]\n               :     +- Filter isnotnull(pickup_zone_id#57)\n               :        +- FileScan parquet [pickup_zone_id#57,fare#59,distance#60] Batched: true, DataFilters: [isnotnull(pickup_zone_id#57)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/trips_skewed], PartitionFilters: [], PushedFilters: [IsNotNull(pickup_zone_id)], ReadSchema: struct<pickup_zone_id:int,fare:double,distance:double>\n               +- Sort [zone_id#68 ASC NULLS FIRST], false, 0\n                  +- Exchange hashpartitioning(zone_id#68, 200), ENSURE_REQUIREMENTS, [plan_id=4637]\n                     +- Filter isnotnull(zone_id#68)\n                        +- FileScan parquet [zone_id#68,borough#69] Batched: true, DataFilters: [isnotnull(zone_id#68)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/zones], PartitionFilters: [], PushedFilters: [IsNotNull(zone_id)], ReadSchema: struct<zone_id:int,borough:string>\n\n",
+  "result": [
+   {
+    "borough": "Bronx",
+    "trips": 995604,
+    "revenue": 32849077.700000167,
+    "avg_dist": 10.009194509061828
+   },
+   {
+    "borough": "Brooklyn",
+    "trips": 1021031,
+    "revenue": 33722581.9400001,
+    "avg_dist": 10.003853075959485
+   },
+   {
+    "borough": "EWR",
+    "trips": 997308,
+    "revenue": 32920564.430000033,
+    "avg_dist": 9.996982547016588
+   },
+   {
+    "borough": "Manhattan",
+    "trips": 4993227,
+    "revenue": 164863968.17000186,
+    "avg_dist": 10.004260132775828
+   },
+   {
+    "borough": "Queens",
+    "trips": 995979,
+    "revenue": 32902467.220000114,
+    "avg_dist": 10.001167865989135
+   },
+   {
+    "borough": "Staten Island",
+    "trips": 996851,
+    "revenue": 32895520.48000016,
+    "avg_dist": 9.996192249393376
+   }
+  ]
+ },
+ "e4_salt": {
+  "label": "E4 skewed key, salted join (16 salts), AQE off",
+  "conf": {
+   "aqe": false,
+   "partitions": 200
+  },
+  "times": [
+   9.215604030000009,
+   5.941241593999962,
+   7.126822897999887
+  ],
+  "median_s": 7.126822897999887,
+  "stages": [
+   {
+    "stage": 193,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 41.636298,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 145.270158,
+    "task_median_ms": 2465.0,
+    "task_max_ms": 2465.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 194,
+    "tasks": 4,
+    "name": "collect",
+    "input_mb": 0.018416,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 0.143232,
+    "task_median_ms": 52.0,
+    "task_max_ms": 71.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 195,
+    "tasks": 200,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 145.41339,
+    "shuffle_write_mb": 0.110062,
+    "task_median_ms": 26.0,
+    "task_max_ms": 262.0,
+    "read_median_mb": 0.489549,
+    "read_max_mb": 6.332867
+   },
+   {
+    "stage": 196,
+    "tasks": 200,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 0.110062,
+    "shuffle_write_mb": 0.0,
+    "task_median_ms": 1.0,
+    "task_max_ms": 13.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.01972
+   }
+  ],
+  "sql_id": 40,
+  "plan": "== Physical Plan ==\n*(7) HashAggregate(keys=[borough#69], functions=[count(1), sum(fare#59), avg(distance#60)])\n+- Exchange hashpartitioning(borough#69, 200), ENSURE_REQUIREMENTS, [plan_id=5239]\n   +- *(6) HashAggregate(keys=[borough#69], functions=[partial_count(1), partial_sum(fare#59), partial_avg(distance#60)])\n      +- *(6) Project [fare#59, distance#60, borough#69]\n         +- *(6) SortMergeJoin [pickup_zone_id#57, salt#1846], [zone_id#68, salt#1856], Inner\n            :- *(2) Sort [pickup_zone_id#57 ASC NULLS FIRST, salt#1846 ASC NULLS FIRST], false, 0\n            :  +- Exchange hashpartitioning(pickup_zone_id#57, salt#1846, 200), ENSURE_REQUIREMENTS, [plan_id=5219]\n            :     +- *(1) Filter (isnotnull(pickup_zone_id#57) AND isnotnull(salt#1846))\n            :        +- *(1) Project [pickup_zone_id#57, fare#59, distance#60, cast((rand(7) * 16.0) as int) AS salt#1846]\n            :           +- *(1) ColumnarToRow\n            :              +- FileScan parquet [pickup_zone_id#57,fare#59,distance#60] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/trips_skewed], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<pickup_zone_id:int,fare:double,distance:double>\n            +- *(5) Sort [zone_id#68 ASC NULLS FIRST, salt#1856 ASC NULLS FIRST], false, 0\n               +- Exchange hashpartitioning(zone_id#68, salt#1856, 200), ENSURE_REQUIREMENTS, [plan_id=5230]\n                  +- CartesianProduct\n                     :- *(3) Filter isnotnull(zone_id#68)\n                     :  +- *(3) ColumnarToRow\n                     :     +- FileScan parquet [zone_id#68,borough#69] Batched: true, DataFilters: [isnotnull(zone_id#68)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/zones], PartitionFilters: [], PushedFilters: [IsNotNull(zone_id)], ReadSchema: struct<zone_id:int,borough:string>\n                     +- *(4) Project [cast(id#1854L as int) AS salt#1856]\n                        +- *(4) Range (0, 16, step=1, splits=2)\n\n",
+  "result": [
+   {
+    "borough": "Bronx",
+    "trips": 995604,
+    "revenue": 32849077.699999996,
+    "avg_dist": 10.009194509061834
+   },
+   {
+    "borough": "Brooklyn",
+    "trips": 1021031,
+    "revenue": 33722581.94,
+    "avg_dist": 10.003853075959498
+   },
+   {
+    "borough": "EWR",
+    "trips": 997308,
+    "revenue": 32920564.42999998,
+    "avg_dist": 9.996982547016575
+   },
+   {
+    "borough": "Manhattan",
+    "trips": 4993227,
+    "revenue": 164863968.17000088,
+    "avg_dist": 10.004260132775919
+   },
+   {
+    "borough": "Queens",
+    "trips": 995979,
+    "revenue": 32902467.219999995,
+    "avg_dist": 10.001167865989146
+   },
+   {
+    "borough": "Staten Island",
+    "trips": 996851,
+    "revenue": 32895520.479999986,
+    "avg_dist": 9.996192249393337
+   }
+  ]
+ },
+ "e4_bhj": {
+  "label": "E4 skewed key, broadcast join",
+  "conf": {
+   "aqe": false,
+   "partitions": 200,
+   "broadcast": true
+  },
+  "times": [
+   1.3502849980000065,
+   1.2834129249999933,
+   1.4301085629999761
+  ],
+  "median_s": 1.3502849980000065,
+  "stages": [
+   {
+    "stage": 203,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 0.009208,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 0.0,
+    "task_median_ms": 10.0,
+    "task_max_ms": 10.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 204,
+    "tasks": 2,
+    "name": "collect",
+    "input_mb": 41.757984,
+    "shuffle_read_mb": 0.0,
+    "shuffle_write_mb": 0.001152,
+    "task_median_ms": 736.0,
+    "task_max_ms": 736.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.0
+   },
+   {
+    "stage": 205,
+    "tasks": 200,
+    "name": "collect",
+    "input_mb": 0.0,
+    "shuffle_read_mb": 0.001152,
+    "shuffle_write_mb": 0.0,
+    "task_median_ms": 1.0,
+    "task_max_ms": 32.0,
+    "read_median_mb": 0.0,
+    "read_max_mb": 0.000204
+   }
+  ],
+  "sql_id": 43,
+  "plan": "== Physical Plan ==\n*(3) HashAggregate(keys=[borough#69], functions=[count(1), sum(fare#59), avg(distance#60)])\n+- Exchange hashpartitioning(borough#69, 200), ENSURE_REQUIREMENTS, [plan_id=5529]\n   +- *(2) HashAggregate(keys=[borough#69], functions=[partial_count(1), partial_sum(fare#59), partial_avg(distance#60)])\n      +- *(2) Project [fare#59, distance#60, borough#69]\n         +- *(2) BroadcastHashJoin [pickup_zone_id#57], [zone_id#68], Inner, BuildRight, false\n            :- *(2) Filter isnotnull(pickup_zone_id#57)\n            :  +- *(2) ColumnarToRow\n            :     +- FileScan parquet [pickup_zone_id#57,fare#59,distance#60] Batched: true, DataFilters: [isnotnull(pickup_zone_id#57)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/trips_skewed], PartitionFilters: [], PushedFilters: [IsNotNull(pickup_zone_id)], ReadSchema: struct<pickup_zone_id:int,fare:double,distance:double>\n            +- BroadcastExchange HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=5523]\n               +- *(1) Filter isnotnull(zone_id#68)\n                  +- *(1) ColumnarToRow\n                     +- FileScan parquet [zone_id#68,borough#69] Batched: true, DataFilters: [isnotnull(zone_id#68)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/spark-tuning/data/zones], PartitionFilters: [], PushedFilters: [IsNotNull(zone_id)], ReadSchema: struct<zone_id:int,borough:string>\n\n",
+  "result": [
+   {
+    "borough": "Bronx",
+    "trips": 995604,
+    "revenue": 32849077.700000636,
+    "avg_dist": 10.009194509062095
+   },
+   {
+    "borough": "Brooklyn",
+    "trips": 1021031,
+    "revenue": 33722581.93999937,
+    "avg_dist": 10.003853075959247
+   },
+   {
+    "borough": "EWR",
+    "trips": 997308,
+    "revenue": 32920564.430000253,
+    "avg_dist": 9.99698254701641
+   },
+   {
+    "borough": "Manhattan",
+    "trips": 4993227,
+    "revenue": 164863968.16998696,
+    "avg_dist": 10.004260132775991
+   },
+   {
+    "borough": "Queens",
+    "trips": 995979,
+    "revenue": 32902467.220000867,
+    "avg_dist": 10.001167865989093
+   },
+   {
+    "borough": "Staten Island",
+    "trips": 996851,
+    "revenue": 32895520.480000332,
+    "avg_dist": 9.996192249393484
+   }
+  ]
+ }
+}
